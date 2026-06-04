@@ -1,5 +1,23 @@
 import { useState } from "react";
 
+const C = {
+  appBg:    '#EEF2F7',
+  cardBg:   '#FFFFFF',
+  sectionBg:'#F5F8FC',
+  navy:     '#1A2A4A',
+  navyMid:  '#2A4A6A',
+  textPri:  '#1A2A4A',
+  textSec:  '#4A6A8A',
+  textMute: '#8AAAC8',
+  border:   '#D0DBE8',
+  borderMid:'#B8CCDE',
+  coral:    '#D85A30',
+  coralBg:  '#FEF1EC',
+  green:    '#4A9E6B',
+  greenBg:  '#EDF7F2',
+  headerFg: '#C8D8E8',
+};
+
 const EMOJI = {'クマ':'🐻','リス':'🐿️','ウサギ':'🐰','カエル':'🐸','イヌ':'🐶','タヌキ':'🦝','ネコ':'🐱','コアラ':'🐨','ライオン':'🦁','サル':'🐵','パンダ':'🐼','フクロウ':'🦉','キツネ':'🦊','ゾウ':'🐘','ペンギン':'🐧','サメ':'🦈'};
 
 const ALL_SUSPECTS=[
@@ -23,7 +41,7 @@ const ALL_SUSPECTS=[
 const SCENARIOS=[
   {id:1,name:'消えた金のバッジ事件',attr:'帽子',brief:'「創立記念式典の前夜、金のバッジが保管庫から消えた。監視カメラには犯人の頭まわりだけが映っていた。頼んだよ。」',win:'「……やはりそうか。金のバッジも、真実も、ね。よくやった。」',lose:'「証拠不十分だ。だが、一度の失敗で諦めるな。続けたまえ。」'},
   {id:2,name:'盗まれた秘密のレシピ事件',attr:'メガネ',brief:'「FIB食堂の秘密のレシピが消えた。犯人の目まわりに手がかりがある。頼んだよ。」',win:'「美味しいものには必ず証拠が残る。ご苦労だった。」',lose:'「レシピはまだどこかにある。続けたまえ。」'},
-  {id:3,name:'真夜中の侵入者事件',attr:'性別（M/F）',brief:'「FIB本部の極秘ファイル室に侵入があった。シャワルツが一つだけ分かったことがあるという。その痕跡を追ってくれたまえ。」',win:'「真夜中に動く者は必ず痕跡を残す。まったくそのとおりだった。」',lose:'「侵入者はまだどこかにいる。続けたまえ。」'},
+  {id:3,name:'真夜中の侵入者事件',attr:'性別（M/F）',brief:'「FIB本部の極秘ファイル室に侵入があった。その痕跡を追ってくれたまえ。」',win:'「真夜中に動く者は必ず痕跡を残す。まったくそのとおりだった。」',lose:'「侵入者はまだどこかにいる。続けたまえ。」'},
   {id:4,name:'局長への脅迫状事件',attr:'カバン',brief:'「私のもとに脅迫状が届いた。脅迫状を運んだ荷物に手がかりがある。頼んだよ。」',win:'「解決できたんだから、かみさんも許してくれるでしょう。よくやった。」',lose:'「もう一度、証拠を見直してくれたまえ。」'},
 ];
 const MISSIONS=[
@@ -36,10 +54,10 @@ const MISSIONS=[
   {day:7,name:'最終指名',mode:'両名',ch:'ユゲーン＋シャワルツ',brief:'「……頼んだよ。」',steps:['全員でDAY1〜6の証拠を振り返る','体を洗ってシャワーを浴びる','「犯人は○○です！」と宣言して封筒を開ける']},
 ];
 const GC={
-  G1:{c:'#4A9E6B',dim:'rgba(74,158,107,0.18)',label:'公園・午後3時',tok:'午後3時 ＋ 公園'},
-  G2:{c:'#D85A30',dim:'rgba(216,90,48,0.18)',label:'駅・午後3時',tok:'午後3時 ＋ 駅'},
-  G3:{c:'#378ADD',dim:'rgba(55,138,221,0.18)',label:'公園・午後7時',tok:'午後7時 ＋ 公園'},
-  G4:{c:'#BA7517',dim:'rgba(186,117,23,0.18)',label:'駅・午後7時',tok:'午後7時 ＋ 駅'},
+  G1:{c:'#4A9E6B',bg:'#EDF7F2',label:'公園・午後3時',tok:'午後3時 ＋ 公園'},
+  G2:{c:'#D85A30',bg:'#FEF1EC',label:'駅・午後3時',tok:'午後3時 ＋ 駅'},
+  G3:{c:'#378ADD',bg:'#EBF4FD',label:'公園・午後7時',tok:'午後7時 ＋ 公園'},
+  G4:{c:'#BA7517',bg:'#FDF5E6',label:'駅・午後7時',tok:'午後7時 ＋ 駅'},
 };
 function pickWeek(){const by={G1:[],G2:[],G3:[],G4:[]};ALL_SUSPECTS.forEach(s=>by[s.group].push(s));return Object.values(by).flatMap(g=>[...g].sort(()=>Math.random()-0.5).slice(0,2));}
 
@@ -51,17 +69,17 @@ function AttrGrid({s,large}){
     {label:'カバン',icon:'👜',active:s.bag},
   ];
   return(
-    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:large?6:4,marginTop:large?8:6}}>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr 1fr',gap:large?6:4,marginTop:large?10:6}}>
       {attrs.map(a=>{
         const isFem=a.isFemale;const on=a.active;
-        const bg=on?(isFem?'rgba(153,53,86,0.35)':'rgba(200,216,232,0.12)'):'rgba(255,255,255,0.04)';
-        const border=on?(isFem?'rgba(244,160,192,0.5)':'rgba(200,216,232,0.3)'):'rgba(255,255,255,0.06)';
-        const col=on?(isFem?'#F4A0C0':'#C8D8E8'):'rgba(200,216,232,0.2)';
+        const bg=on?(isFem?'#FCE8F0':(a.label==='男性'?'#E8F0FC':'#EEF2F7')):'#F8F9FA';
+        const border=on?(isFem?'#D08098':(a.label==='男性'?'#7098D0':C.borderMid)):C.border;
+        const col=on?(isFem?'#A02060':(a.label==='男性'?'#2050A0':C.textPri)):'#BECCDA';
         return(
-          <div key={a.label} style={{background:bg,border:`1px solid ${border}`,borderRadius:6,padding:large?'6px 4px':'4px 2px',textAlign:'center'}}>
-            <div style={{fontSize:large?16:12,lineHeight:1,opacity:on?1:0.25}}>{a.icon}</div>
-            <div style={{fontSize:large?9:7,color:col,marginTop:2,fontFamily:'monospace',letterSpacing:'0.3px',lineHeight:1.2}}>{a.label}</div>
-            <div style={{fontSize:large?8:6,color:on?(isFem?'#F4A0C0':'rgba(200,216,232,0.7)'):'rgba(200,216,232,0.2)',marginTop:1,fontFamily:'monospace'}}>{on?'◉':'✗'}</div>
+          <div key={a.label} style={{background:bg,border:`1.5px solid ${border}`,borderRadius:7,padding:large?'7px 4px':'4px 2px',textAlign:'center'}}>
+            <div style={{fontSize:large?17:13,lineHeight:1,opacity:on?1:0.3}}>{a.icon}</div>
+            <div style={{fontSize:large?9:7,color:col,marginTop:2,fontWeight:600,lineHeight:1.2}}>{a.label}</div>
+            <div style={{fontSize:large?8:7,color:on?col:'#BECCDA',marginTop:1,fontWeight:700}}>{on?'◉':'✗'}</div>
           </div>
         );
       })}
@@ -72,23 +90,23 @@ function AttrGrid({s,large}){
 function SuspectCard({s,onClick,mini}){
   const gc=GC[s.group];const emoji=EMOJI[s.animal]||'🐾';
   return(
-    <div onClick={()=>onClick&&onClick(s)} style={{background:'linear-gradient(145deg,#0F1C30,#111F36)',borderRadius:12,border:`1px solid ${gc.c}44`,overflow:'hidden',cursor:onClick?'pointer':'default',transition:'transform 0.15s,box-shadow 0.15s',boxShadow:'0 2px 16px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.04)',position:'relative'}}
-    onMouseEnter={e=>{if(onClick){e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow=`0 8px 24px rgba(0,0,0,0.6),0 0 20px ${gc.c}33,inset 0 1px 0 rgba(255,255,255,0.06)`;}}}
-    onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';e.currentTarget.style.boxShadow='0 2px 16px rgba(0,0,0,0.5),inset 0 1px 0 rgba(255,255,255,0.04)';}}>
+    <div onClick={()=>onClick&&onClick(s)} style={{background:C.cardBg,borderRadius:12,border:`1.5px solid ${C.border}`,borderLeft:`4px solid ${gc.c}`,overflow:'hidden',cursor:onClick?'pointer':'default',transition:'transform 0.15s,box-shadow 0.15s',boxShadow:'0 1px 6px rgba(26,42,74,0.08)'}}
+    onMouseEnter={e=>{if(onClick){e.currentTarget.style.transform='translateY(-2px)';e.currentTarget.style.boxShadow=`0 6px 20px rgba(26,42,74,0.15),0 0 0 2px ${gc.c}44`;}}}
+    onMouseLeave={e=>{e.currentTarget.style.transform='translateY(0)';e.currentTarget.style.boxShadow='0 1px 6px rgba(26,42,74,0.08)';}}>
       <div style={{height:3,background:`linear-gradient(90deg,${gc.c},${gc.c}88)`}}/>
       <div style={{padding:mini?'10px 10px 0':'12px 12px 0',display:'flex',alignItems:'center',gap:10}}>
-        <div style={{width:mini?38:46,height:mini?38:46,borderRadius:'50%',flexShrink:0,background:`radial-gradient(circle,${gc.dim} 0%,rgba(0,0,0,0.3) 100%)`,border:`1.5px solid ${gc.c}66`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:mini?20:26}}>{emoji}</div>
+        <div style={{width:mini?40:48,height:mini?40:48,borderRadius:'50%',flexShrink:0,background:gc.bg,border:`2px solid ${gc.c}55`,display:'flex',alignItems:'center',justifyContent:'center',fontSize:mini?22:28}}>{emoji}</div>
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:mini?14:16,fontWeight:800,color:'#EEF4FC',letterSpacing:'0.3px',lineHeight:1.1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{s.name}</div>
-          <div style={{display:'flex',alignItems:'center',gap:6,marginTop:3}}>
-            <span style={{fontSize:8,color:gc.c,fontFamily:'monospace',letterSpacing:'1px',textTransform:'uppercase'}}>{s.animal}</span>
-            <span style={{fontSize:7,color:'rgba(200,216,232,0.3)',fontFamily:'monospace',border:`1px solid ${gc.c}44`,padding:'0px 4px',borderRadius:2}}>{s.group}</span>
+          <div style={{fontSize:mini?14:16,fontWeight:800,color:C.textPri,letterSpacing:'0.3px',lineHeight:1.1,whiteSpace:'nowrap',overflow:'hidden',textOverflow:'ellipsis'}}>{s.name}</div>
+          <div style={{display:'flex',alignItems:'center',gap:5,marginTop:3}}>
+            <span style={{fontSize:9,color:gc.c,fontWeight:700,letterSpacing:'0.5px'}}>{s.animal}</span>
+            <span style={{fontSize:8,color:C.textMute,border:`1px solid ${C.border}`,padding:'0px 4px',borderRadius:3,fontFamily:'monospace'}}>{s.group}</span>
           </div>
         </div>
       </div>
       <div style={{padding:mini?'0 10px 10px':'0 12px 12px'}}>
         <AttrGrid s={s} large={!mini}/>
-        {!mini&&onClick&&<div style={{marginTop:8,fontSize:9,color:'rgba(200,216,232,0.3)',fontStyle:'italic',lineHeight:1.5,borderTop:'1px solid rgba(200,216,232,0.06)',paddingTop:6,overflow:'hidden',maxHeight:26}}>❝ {s.ff}</div>}
+        {!mini&&onClick&&<div style={{marginTop:8,fontSize:10,color:C.textSec,fontStyle:'italic',lineHeight:1.5,borderTop:`1px solid ${C.border}`,paddingTop:6,overflow:'hidden',maxHeight:28}}>❝ {s.ff}</div>}
       </div>
     </div>
   );
@@ -96,15 +114,15 @@ function SuspectCard({s,onClick,mini}){
 
 function Modal({onClose,children,title,subtitle}){
   return(
-    <div style={{position:'fixed',inset:0,background:'rgba(4,10,20,0.96)',zIndex:100,display:'flex',flexDirection:'column',overflowY:'auto'}}>
-      <div style={{display:'flex',alignItems:'center',padding:'14px 16px',borderBottom:'1px solid rgba(200,216,232,0.1)',background:'#0C1628',position:'sticky',top:0}}>
-        {onClose&&<button onClick={onClose} style={{background:'none',border:'none',color:'#8AB0D8',fontSize:20,cursor:'pointer',marginRight:12,padding:'0 4px',lineHeight:1}}>←</button>}
+    <div style={{position:'fixed',inset:0,background:'rgba(10,24,48,0.7)',zIndex:100,display:'flex',flexDirection:'column',overflowY:'auto'}}>
+      <div style={{display:'flex',alignItems:'center',padding:'14px 16px',borderBottom:'1px solid rgba(255,255,255,0.15)',background:C.navy,position:'sticky',top:0}}>
+        {onClose&&<button onClick={onClose} style={{background:'none',border:'none',color:C.headerFg,fontSize:20,cursor:'pointer',marginRight:12,padding:'0 4px',lineHeight:1}}>←</button>}
         <div>
-          <div style={{color:'#C8D8E8',fontFamily:'monospace',fontSize:12,letterSpacing:'2px',textTransform:'uppercase'}}>{title}</div>
-          {subtitle&&<div style={{fontSize:9,color:'rgba(200,216,232,0.4)',fontFamily:'monospace',marginTop:1}}>{subtitle}</div>}
+          <div style={{color:'white',fontFamily:'monospace',fontSize:12,letterSpacing:'2px',textTransform:'uppercase'}}>{title}</div>
+          {subtitle&&<div style={{fontSize:9,color:C.headerFg,fontFamily:'monospace',marginTop:1}}>{subtitle}</div>}
         </div>
       </div>
-      <div style={{flex:1,padding:16}}>{children}</div>
+      <div style={{flex:1,padding:16,background:C.appBg}}>{children}</div>
     </div>
   );
 }
@@ -113,42 +131,42 @@ function CardDetail({s,alibisOn,onClose}){
   const [back,setBack]=useState(false);const gc=GC[s.group];const emoji=EMOJI[s.animal]||'🐾';
   return(
     <Modal onClose={onClose} title="容疑者ファイル" subtitle={`FILE NO.${String(s.id).padStart(3,'0')} · ${s.group}`}>
-      <div style={{background:`linear-gradient(135deg,#0C1628,${gc.dim})`,borderRadius:14,padding:20,border:`1px solid ${gc.c}55`,marginBottom:16,textAlign:'center',position:'relative',overflow:'hidden'}}>
-        <div style={{position:'absolute',top:-20,right:-20,fontSize:80,opacity:0.06,lineHeight:1}}>{emoji}</div>
+      <div style={{background:gc.bg,borderRadius:14,padding:20,border:`2px solid ${gc.c}44`,marginBottom:16,textAlign:'center',position:'relative',overflow:'hidden'}}>
+        <div style={{position:'absolute',top:-15,right:-15,fontSize:80,opacity:0.07,lineHeight:1}}>{emoji}</div>
         <div style={{fontSize:52,lineHeight:1,marginBottom:10}}>{emoji}</div>
-        <div style={{fontSize:28,fontWeight:800,color:'#EEF4FC',marginBottom:4,letterSpacing:'0.5px'}}>{s.name}</div>
-        <div style={{fontSize:12,color:gc.c,fontFamily:'monospace',letterSpacing:'2px',marginBottom:12}}>{s.animal.toUpperCase()} · {gc.label}</div>
+        <div style={{fontSize:28,fontWeight:800,color:C.textPri,marginBottom:4}}>{s.name}</div>
+        <div style={{fontSize:12,color:gc.c,fontWeight:700,letterSpacing:'2px',marginBottom:12}}>{s.animal.toUpperCase()} · {gc.label}</div>
         <div style={{maxWidth:280,margin:'0 auto'}}><AttrGrid s={s} large/></div>
       </div>
       <div style={{display:'flex',gap:8,marginBottom:16}}>
         {['表面 — プロフィール','裏面 — アリバイ'].map((lbl,i)=>(
-          <button key={i} onClick={()=>{if(i===1&&!alibisOn)return;setBack(i===1);}} style={{flex:1,padding:'9px',borderRadius:8,border:'none',cursor:i===1&&!alibisOn?'not-allowed':'pointer',background:back===(i===1)?gc.c:'rgba(255,255,255,0.06)',color:back===(i===1)?'white':(i===1&&!alibisOn?'rgba(200,216,232,0.2)':'#C8D8E8'),fontSize:11,fontFamily:'monospace',transition:'all 0.2s'}}>
+          <button key={i} onClick={()=>{if(i===1&&!alibisOn)return;setBack(i===1);}} style={{flex:1,padding:'10px',borderRadius:8,border:`1.5px solid ${back===(i===1)?gc.c:C.border}`,cursor:i===1&&!alibisOn?'not-allowed':'pointer',background:back===(i===1)?gc.c:C.cardBg,color:back===(i===1)?'white':(i===1&&!alibisOn?C.textMute:C.textPri),fontSize:12,fontWeight:600,transition:'all 0.2s'}}>
             {i===1&&!alibisOn?'🔒 ':''}{lbl}
           </button>
         ))}
       </div>
       {!back?(
-        <div style={{background:'rgba(255,255,255,0.04)',borderRadius:10,padding:16,border:'1px solid rgba(200,216,232,0.08)'}}>
-          <div style={{fontSize:10,color:'rgba(200,216,232,0.4)',fontFamily:'monospace',marginBottom:8,letterSpacing:'1px'}}>//STATEMENT</div>
-          <div style={{fontSize:14,color:'#D8E8F4',lineHeight:1.8,fontStyle:'italic'}}>❝ {s.ff}</div>
+        <div style={{background:C.cardBg,borderRadius:10,padding:16,border:`1px solid ${C.border}`}}>
+          <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',marginBottom:8,letterSpacing:'1px',textTransform:'uppercase'}}>// Statement</div>
+          <div style={{fontSize:14,color:C.textPri,lineHeight:1.8,fontStyle:'italic'}}>❝ {s.ff}</div>
         </div>
       ):(
         <div style={{display:'flex',flexDirection:'column',gap:10}}>
-          <div style={{background:'rgba(255,255,255,0.04)',borderRadius:10,padding:16,border:`1px solid ${gc.c}33`}}>
-            <div style={{fontSize:10,color:gc.c,fontFamily:'monospace',marginBottom:10,letterSpacing:'1px'}}>//ALIBI REPORT</div>
+          <div style={{background:C.cardBg,borderRadius:10,padding:16,border:`1.5px solid ${gc.c}55`}}>
+            <div style={{fontSize:10,color:gc.c,fontFamily:'monospace',marginBottom:10,letterSpacing:'1px',fontWeight:700}}>// ALIBI REPORT</div>
             <div style={{display:'flex',gap:10,marginBottom:12}}>
               {[{label:'目撃時刻',val:s.group==='G1'||s.group==='G2'?'午後3時':'午後7時'},{label:'目撃場所',val:s.group==='G1'||s.group==='G3'?'公園':'駅'}].map(item=>(
-                <div key={item.label} style={{background:gc.dim,borderRadius:8,padding:'10px',flex:1,textAlign:'center'}}>
-                  <div style={{fontSize:9,color:'rgba(200,216,232,0.5)',fontFamily:'monospace'}}>{item.label}</div>
-                  <div style={{fontSize:16,color:'#EEF4FC',fontWeight:700,marginTop:3}}>{item.val}</div>
+                <div key={item.label} style={{background:gc.bg,border:`1px solid ${gc.c}44`,borderRadius:8,padding:'10px',flex:1,textAlign:'center'}}>
+                  <div style={{fontSize:9,color:gc.c,fontWeight:700}}>{item.label}</div>
+                  <div style={{fontSize:17,color:C.textPri,fontWeight:800,marginTop:3}}>{item.val}</div>
                 </div>
               ))}
             </div>
-            <div style={{fontSize:13,color:'#D8E8F4',lineHeight:1.7,fontStyle:'italic'}}>❝ {s.fb}</div>
+            <div style={{fontSize:13,color:C.textPri,lineHeight:1.7,fontStyle:'italic'}}>❝ {s.fb}</div>
           </div>
-          <div style={{background:'rgba(216,90,48,0.08)',borderRadius:10,padding:14,border:'1px solid rgba(216,90,48,0.2)'}}>
-            <div style={{fontSize:10,color:'#D85A30',fontFamily:'monospace',marginBottom:6,letterSpacing:'1px'}}>//INVESTIGATOR NOTE</div>
-            <div style={{fontSize:12,color:'rgba(200,216,232,0.7)',lineHeight:1.6}}>※ {s.fn}</div>
+          <div style={{background:C.coralBg,borderRadius:10,padding:14,border:`1px solid ${C.coral}44`}}>
+            <div style={{fontSize:10,color:C.coral,fontFamily:'monospace',marginBottom:6,letterSpacing:'1px',fontWeight:700}}>// INVESTIGATOR NOTE</div>
+            <div style={{fontSize:12,color:C.textPri,lineHeight:1.6}}>※ {s.fn}</div>
           </div>
         </div>
       )}
@@ -157,27 +175,30 @@ function CardDetail({s,alibisOn,onClose}){
 }
 
 function MissionView({day,scenario,onClose}){
-  const m=MISSIONS[day-1];const isF=m.mode==='現場';const ac=isF?'#D85A30':'#8AB0D8';
+  const m=MISSIONS[day-1];const isF=m.mode==='現場';const ac=isF?C.coral:'#2A5A8A';const acBg=isF?C.coralBg:C.sectionBg;
   return(
     <Modal onClose={onClose} title={`DAY ${day} ミッション`} subtitle={m.name}>
-      <div style={{display:'flex',gap:8,marginBottom:16}}>
-        <div style={{background:isF?'rgba(216,90,48,0.2)':'rgba(26,58,90,0.6)',border:`1px solid ${ac}55`,borderRadius:8,padding:'5px 12px'}}><span style={{fontSize:9,color:ac,fontFamily:'monospace',letterSpacing:'1px'}}>{m.mode}モード</span></div>
-        <div style={{background:'rgba(255,255,255,0.05)',border:'1px solid rgba(200,216,232,0.15)',borderRadius:8,padding:'5px 12px'}}><span style={{fontSize:9,color:'#C8D8E8',fontFamily:'monospace'}}>{m.ch}</span></div>
+      <div style={{display:'flex',gap:8,marginBottom:14}}>
+        <div style={{background:acBg,border:`1.5px solid ${ac}`,borderRadius:8,padding:'5px 12px'}}><span style={{fontSize:10,color:ac,fontWeight:700}}>{m.mode}モード</span></div>
+        <div style={{background:C.sectionBg,border:`1px solid ${C.border}`,borderRadius:8,padding:'5px 12px'}}><span style={{fontSize:10,color:C.textSec,fontWeight:600}}>{m.ch}</span></div>
       </div>
-      <div style={{fontSize:24,fontWeight:800,color:'#EEF4FC',marginBottom:14}}>{m.name}</div>
-      {day===3&&scenario&&<div style={{background:'rgba(74,158,107,0.12)',border:'1px solid rgba(74,158,107,0.35)',borderRadius:10,padding:'12px 14px',marginBottom:14,display:'flex',alignItems:'center',gap:12}}><div style={{fontSize:24}}>📝</div><div><div style={{fontSize:10,color:'#4A9E6B',fontFamily:'monospace',marginBottom:2}}>//今日の暗号（親が泡で書くもの）</div><div style={{fontSize:14,color:'#C8D8E8'}}>指定属性：<strong style={{color:'#EEF4FC',fontSize:16}}>{scenario.attr}</strong></div></div></div>}
-      <div style={{background:'rgba(255,255,255,0.04)',borderRadius:10,padding:16,border:`1px solid ${ac}22`,marginBottom:14}}>
-        <div style={{fontSize:10,color:ac,fontFamily:'monospace',letterSpacing:'1px',marginBottom:8}}>//{m.ch.toUpperCase()} BRIEFING</div>
-        <div style={{fontSize:13,color:'#D8E8F4',lineHeight:1.8,fontStyle:'italic'}}>{m.brief}</div>
+      <div style={{fontSize:24,fontWeight:800,color:C.textPri,marginBottom:14}}>{m.name}</div>
+      {day===3&&scenario&&(
+        <div style={{background:C.greenBg,border:`1.5px solid ${C.green}`,borderRadius:10,padding:'12px 14px',marginBottom:14,display:'flex',alignItems:'center',gap:12}}>
+          <div style={{fontSize:24}}>📝</div>
+          <div><div style={{fontSize:10,color:C.green,fontWeight:700,marginBottom:2}}>今日の暗号（親が泡で書くもの）</div><div style={{fontSize:14,color:C.textPri}}>指定属性：<strong style={{color:C.navy,fontSize:16}}>{scenario.attr}</strong></div></div>
+        </div>
+      )}
+      <div style={{background:C.cardBg,borderRadius:10,padding:16,border:`1px solid ${C.border}`,marginBottom:14}}>
+        <div style={{fontSize:10,color:ac,fontFamily:'monospace',letterSpacing:'1px',marginBottom:8,fontWeight:700}}>//{m.ch.toUpperCase()} BRIEFING</div>
+        <div style={{fontSize:13,color:C.textPri,lineHeight:1.8,fontStyle:'italic'}}>{m.brief}</div>
       </div>
-      <div style={{background:'rgba(255,255,255,0.04)',borderRadius:10,padding:16,border:'1px solid rgba(200,216,232,0.08)'}}>
-        <div style={{fontSize:10,color:'rgba(200,216,232,0.5)',fontFamily:'monospace',letterSpacing:'1px',marginBottom:12}}>//MISSION STEPS</div>
+      <div style={{background:C.cardBg,borderRadius:10,padding:16,border:`1px solid ${C.border}`}}>
+        <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',letterSpacing:'1px',marginBottom:12,fontWeight:600}}>MISSION STEPS</div>
         {m.steps.map((st,i)=>(
           <div key={i} style={{display:'flex',gap:12,marginBottom:i<m.steps.length-1?12:0,alignItems:'flex-start'}}>
-            <div style={{width:24,height:24,borderRadius:'50%',background:`${ac}22`,border:`1px solid ${ac}55`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}>
-              <span style={{fontSize:11,color:ac,fontFamily:'monospace',fontWeight:700}}>{i+1}</span>
-            </div>
-            <div style={{fontSize:13,color:'#C8D8E8',lineHeight:1.6,paddingTop:3}}>{st}</div>
+            <div style={{width:26,height:26,borderRadius:'50%',background:acBg,border:`2px solid ${ac}`,display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}}><span style={{fontSize:12,color:ac,fontWeight:800}}>{i+1}</span></div>
+            <div style={{fontSize:13,color:C.textPri,lineHeight:1.6,paddingTop:4}}>{st}</div>
           </div>
         ))}
       </div>
@@ -188,54 +209,50 @@ function MissionView({day,scenario,onClose}){
 function SetupConfirmModal({game,onClose}){
   const [pinInput,setPinInput]=useState('');const [revealed,setRevealed]=useState(false);const [wrong,setWrong]=useState(false);
   function tryReveal(){if(pinInput===game.pin){setRevealed(true);setWrong(false);}else{setWrong(true);setPinInput('');}}
-  const gc=revealed&&game.culprit?GC[game.culprit.group]:null;
+  const gc=GC[game.culprit.group];
   return(
     <Modal onClose={onClose} title="今週のセットアップ確認" subtitle="FOR PARENTS ONLY">
-      <div style={{background:'rgba(216,90,48,0.08)',border:'1px solid rgba(216,90,48,0.25)',borderRadius:12,padding:14,marginBottom:14}}>
-        <div style={{fontSize:10,color:'#D85A30',fontFamily:'monospace',letterSpacing:'1px',marginBottom:6}}>//CASE FILE</div>
-        <div style={{fontSize:15,fontWeight:700,color:'#EEF4FC',marginBottom:4}}>SCENARIO 0{game.scenario.id}　{game.scenario.name}</div>
-        <div style={{fontSize:11,color:'rgba(200,216,232,0.6)',fontFamily:'monospace'}}>DAY3指定属性：{game.scenario.attr}</div>
+      <div style={{background:C.coralBg,border:`1.5px solid ${C.coral}55`,borderRadius:12,padding:14,marginBottom:14}}>
+        <div style={{fontSize:10,color:C.coral,fontWeight:700,marginBottom:6,fontFamily:'monospace'}}>CASE FILE</div>
+        <div style={{fontSize:15,fontWeight:800,color:C.textPri,marginBottom:4}}>SCENARIO 0{game.scenario.id}　{game.scenario.name}</div>
+        <div style={{fontSize:11,color:C.textSec,fontWeight:600}}>DAY3指定属性：{game.scenario.attr}</div>
       </div>
-      <div style={{background:'rgba(255,255,255,0.03)',borderRadius:12,padding:14,border:'1px solid rgba(200,216,232,0.08)',marginBottom:14}}>
-        <div style={{fontSize:10,color:'rgba(200,216,232,0.5)',fontFamily:'monospace',letterSpacing:'1px',marginBottom:10}}>//今週の容疑者 ({game.week.length}名)</div>
+      <div style={{background:C.cardBg,borderRadius:12,padding:14,border:`1px solid ${C.border}`,marginBottom:14}}>
+        <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',marginBottom:10,fontWeight:600}}>今週の容疑者 ({game.week.length}名)</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:6}}>
-          {game.week.map(s=>{const g=GC[s.group];const em=EMOJI[s.animal]||'🐾';return(
-            <div key={s.id} style={{background:'#0C1628',borderRadius:8,padding:'8px 10px',borderLeft:`3px solid ${g.c}`,display:'flex',alignItems:'center',gap:8}}>
-              <span style={{fontSize:18}}>{em}</span>
-              <div><div style={{fontSize:12,fontWeight:700,color:'#E8F0F8'}}>{s.name}</div><div style={{fontSize:8,color:g.c,fontFamily:'monospace',letterSpacing:'0.5px'}}>{s.animal}·{s.group}</div></div>
+          {game.week.map(s=>{const g=GC[s.group];return(
+            <div key={s.id} style={{background:C.sectionBg,borderRadius:8,padding:'8px 10px',borderLeft:`3px solid ${g.c}`,display:'flex',alignItems:'center',gap:8}}>
+              <span style={{fontSize:18}}>{EMOJI[s.animal]||'🐾'}</span>
+              <div><div style={{fontSize:12,fontWeight:700,color:C.textPri}}>{s.name}</div><div style={{fontSize:8,color:g.c,fontWeight:700}}>{s.animal}·{s.group}</div></div>
             </div>
           );})}
         </div>
       </div>
-      <div style={{background:'rgba(74,158,107,0.08)',borderRadius:12,padding:14,border:'1px solid rgba(74,158,107,0.25)',marginBottom:14}}>
-        <div style={{fontSize:10,color:'#4A9E6B',fontFamily:'monospace',letterSpacing:'1px',marginBottom:10}}>//準備チェック</div>
-        <div style={{display:'flex',flexDirection:'column',gap:8}}>
-          <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,0.04)',borderRadius:8,padding:'10px 12px'}}>
-            <span style={{fontSize:20}}>🧊</span>
-            <div><div style={{fontSize:10,color:'rgba(200,216,232,0.5)',marginBottom:2}}>製氷トレーに封入するトークン</div><div style={{fontSize:13,fontWeight:700,color:'#EEF4FC'}}>{GC[game.culprit.group].tok}</div></div>
+      <div style={{background:C.greenBg,borderRadius:12,padding:14,border:`1.5px solid ${C.green}55`,marginBottom:14}}>
+        <div style={{fontSize:10,color:C.green,fontFamily:'monospace',marginBottom:10,fontWeight:700}}>準備チェック</div>
+        {[{icon:'🧊',label:'製氷トレーに封入するトークン',val:gc.tok},{icon:'📝',label:'DAY3で泡に書く属性',val:game.scenario.attr}].map(item=>(
+          <div key={item.label} style={{display:'flex',alignItems:'center',gap:10,background:C.cardBg,borderRadius:8,padding:'10px 12px',marginBottom:6}}>
+            <span style={{fontSize:20}}>{item.icon}</span>
+            <div><div style={{fontSize:10,color:C.textSec,marginBottom:2}}>{item.label}</div><div style={{fontSize:14,fontWeight:800,color:C.textPri}}>{item.val}</div></div>
           </div>
-          <div style={{display:'flex',alignItems:'center',gap:10,background:'rgba(255,255,255,0.04)',borderRadius:8,padding:'10px 12px'}}>
-            <span style={{fontSize:20}}>📝</span>
-            <div><div style={{fontSize:10,color:'rgba(200,216,232,0.5)',marginBottom:2}}>DAY3で泡に書く属性</div><div style={{fontSize:13,fontWeight:700,color:'#EEF4FC'}}>{game.scenario.attr}</div></div>
-          </div>
-        </div>
+        ))}
       </div>
-      <div style={{background:revealed&&gc?`linear-gradient(135deg,#0C1628,${gc.dim})`:'rgba(255,255,255,0.03)',borderRadius:12,padding:14,border:revealed&&gc?`1px solid ${gc.c}55`:'1px solid rgba(200,216,232,0.1)'}}>
-        <div style={{fontSize:10,color:'rgba(200,216,232,0.5)',fontFamily:'monospace',letterSpacing:'1px',marginBottom:10}}>//犯人確認（PIN入力で表示）</div>
+      <div style={{background:revealed?gc.bg:C.cardBg,borderRadius:12,padding:14,border:`1.5px solid ${revealed?gc.c:C.border}`,transition:'all 0.3s'}}>
+        <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',marginBottom:10,fontWeight:600}}>犯人確認（PIN入力で表示）</div>
         {!revealed?(
           <div>
             <div style={{display:'flex',gap:8}}>
-              <input value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\D/g,'').slice(0,4))} type="number" placeholder="PIN" style={{flex:1,background:'rgba(255,255,255,0.08)',border:wrong?'1px solid #D85A30':'1px solid rgba(200,216,232,0.2)',borderRadius:8,padding:'10px',color:wrong?'#D85A30':'#EEF4FC',fontSize:20,fontFamily:'monospace',letterSpacing:'8px',textAlign:'center',outline:'none'}} onKeyDown={e=>e.key==='Enter'&&tryReveal()}/>
-              <button disabled={pinInput.length!==4} onClick={tryReveal} style={{padding:'10px 16px',borderRadius:8,border:'none',background:pinInput.length===4?'#8AB0D8':'rgba(255,255,255,0.1)',color:pinInput.length===4?'#0C1628':'rgba(200,216,232,0.3)',fontWeight:700,cursor:pinInput.length===4?'pointer':'not-allowed',fontSize:13}}>確認</button>
+              <input value={pinInput} onChange={e=>setPinInput(e.target.value.replace(/\D/g,'').slice(0,4))} type="number" placeholder="PIN" style={{flex:1,background:C.sectionBg,border:wrong?`2px solid ${C.coral}`:`1.5px solid ${C.border}`,borderRadius:8,padding:'10px',color:wrong?C.coral:C.textPri,fontSize:20,fontFamily:'monospace',letterSpacing:'8px',textAlign:'center',outline:'none'}} onKeyDown={e=>e.key==='Enter'&&tryReveal()}/>
+              <button disabled={pinInput.length!==4} onClick={tryReveal} style={{padding:'10px 16px',borderRadius:8,border:'none',background:pinInput.length===4?C.navy:'#E0E8F0',color:pinInput.length===4?'white':C.textMute,fontWeight:700,cursor:pinInput.length===4?'pointer':'not-allowed',fontSize:13}}>確認</button>
             </div>
-            {wrong&&<div style={{textAlign:'center',fontSize:10,color:'#D85A30',fontFamily:'monospace',marginTop:6}}>PINが違います</div>}
+            {wrong&&<div style={{textAlign:'center',fontSize:11,color:C.coral,fontWeight:700,marginTop:6}}>PINが違います</div>}
           </div>
         ):(
           <div style={{textAlign:'center',padding:'10px 0'}}>
-            <div style={{fontSize:36,marginBottom:6}}>{EMOJI[game.culprit.animal]||'🐾'}</div>
-            <div style={{fontSize:24,fontWeight:800,color:'#EEF4FC',marginBottom:4}}>{game.culprit.name}</div>
-            <div style={{fontSize:11,color:gc?.c,fontFamily:'monospace',letterSpacing:'1.5px'}}>{game.culprit.animal.toUpperCase()} · {gc?.label}</div>
-            <button onClick={()=>{setRevealed(false);setPinInput('');}} style={{marginTop:12,padding:'6px 14px',borderRadius:6,border:'1px solid rgba(200,216,232,0.2)',background:'rgba(255,255,255,0.05)',color:'rgba(200,216,232,0.5)',fontSize:10,cursor:'pointer',fontFamily:'monospace'}}>再度隠す</button>
+            <div style={{fontSize:40,marginBottom:8}}>{EMOJI[game.culprit.animal]||'🐾'}</div>
+            <div style={{fontSize:26,fontWeight:800,color:C.textPri,marginBottom:4}}>{game.culprit.name}</div>
+            <div style={{fontSize:12,color:gc.c,fontWeight:700,letterSpacing:'1.5px'}}>{game.culprit.animal.toUpperCase()} · {gc.label}</div>
+            <button onClick={()=>{setRevealed(false);setPinInput('');}} style={{marginTop:12,padding:'6px 14px',borderRadius:6,border:`1px solid ${C.border}`,background:C.sectionBg,color:C.textSec,fontSize:10,cursor:'pointer'}}>再度隠す</button>
           </div>
         )}
       </div>
@@ -247,61 +264,60 @@ function SetupScreen({onComplete,onClose}){
   const [step,setStep]=useState(0);const [sc,setSc]=useState(null);const [week,setWeek]=useState(()=>pickWeek());const [culprit,setCulprit]=useState(null);const [pin,setPin]=useState('');const gc=culprit?GC[culprit.group]:null;
   return(
     <Modal onClose={onClose} title="週次セットアップ" subtitle="FOR PARENTS ONLY">
-      <div style={{display:'flex',gap:6,marginBottom:20}}>{['シナリオ','容疑者','犯人','確認'].map((l,i)=><div key={i} style={{flex:1}}><div style={{height:3,borderRadius:2,background:step>i?'#4A9E6B':step===i?'#8AB0D8':'rgba(255,255,255,0.1)',marginBottom:4}}/><div style={{fontSize:8,color:step>=i?'rgba(200,216,232,0.6)':'rgba(200,216,232,0.2)',fontFamily:'monospace',textAlign:'center'}}>{l}</div></div>)}</div>
+      <div style={{display:'flex',gap:6,marginBottom:20}}>{['シナリオ','容疑者','犯人','確認'].map((l,i)=><div key={i} style={{flex:1}}><div style={{height:4,borderRadius:2,background:step>i?C.green:step===i?C.navy:C.border,marginBottom:4,transition:'background 0.3s'}}/><div style={{fontSize:8,color:step>=i?C.textSec:C.textMute,fontFamily:'monospace',textAlign:'center',fontWeight:600}}>{l}</div></div>)}</div>
       {step===0&&<div>
-        <div style={{fontSize:16,fontWeight:700,color:'#EEF4FC',marginBottom:4}}>シナリオを選ぶ</div>
-        <div style={{fontSize:11,color:'rgba(200,216,232,0.4)',marginBottom:16,fontFamily:'monospace'}}>今週の事件テーマを選択してください</div>
+        <div style={{fontSize:16,fontWeight:800,color:C.textPri,marginBottom:4}}>シナリオを選ぶ</div>
+        <div style={{fontSize:11,color:C.textSec,marginBottom:16}}>今週の事件テーマを選択してください</div>
         <div style={{display:'flex',flexDirection:'column',gap:10}}>
           {SCENARIOS.map(s=>(
-            <button key={s.id} onClick={()=>setSc(s)} style={{background:sc?.id===s.id?'rgba(138,176,216,0.12)':'rgba(255,255,255,0.03)',border:sc?.id===s.id?'1px solid #8AB0D8':'1px solid rgba(200,216,232,0.08)',borderRadius:12,padding:'14px',cursor:'pointer',textAlign:'left',transition:'all 0.2s'}}>
-              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}><div style={{fontSize:9,color:'rgba(200,216,232,0.4)',fontFamily:'monospace',letterSpacing:'1px'}}>SCENARIO 0{s.id}</div>{sc?.id===s.id&&<div style={{fontSize:9,color:'#8AB0D8',fontFamily:'monospace'}}>◉ 選択中</div>}</div>
-              <div style={{fontSize:14,fontWeight:600,color:'#EEF4FC',marginBottom:4}}>{s.name}</div>
-              <div style={{fontSize:10,color:'rgba(200,216,232,0.5)',fontFamily:'monospace'}}>DAY3指定属性：{s.attr}</div>
+            <button key={s.id} onClick={()=>setSc(s)} style={{background:sc?.id===s.id?C.sectionBg:C.cardBg,border:`2px solid ${sc?.id===s.id?C.navy:C.border}`,borderRadius:12,padding:'14px',cursor:'pointer',textAlign:'left',transition:'all 0.2s',boxShadow:sc?.id===s.id?`0 0 0 1px ${C.navy}`:'none'}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:6}}><div style={{fontSize:9,color:C.textMute,fontFamily:'monospace',fontWeight:600}}>SCENARIO 0{s.id}</div>{sc?.id===s.id&&<div style={{fontSize:10,color:C.navy,fontWeight:800}}>◉ 選択中</div>}</div>
+              <div style={{fontSize:14,fontWeight:700,color:C.textPri,marginBottom:4}}>{s.name}</div>
+              <div style={{fontSize:10,color:C.textSec}}>DAY3指定属性：<strong>{s.attr}</strong></div>
             </button>
           ))}
         </div>
-        <button disabled={!sc} onClick={()=>setStep(1)} style={{width:'100%',marginTop:20,padding:'14px',borderRadius:10,border:'none',background:sc?'#8AB0D8':'rgba(255,255,255,0.1)',color:sc?'#0C1628':'rgba(200,216,232,0.3)',fontWeight:700,fontSize:14,cursor:sc?'pointer':'not-allowed'}}>次へ →</button>
+        <button disabled={!sc} onClick={()=>setStep(1)} style={{width:'100%',marginTop:20,padding:'14px',borderRadius:10,border:'none',background:sc?C.navy:'#E0E8F0',color:sc?'white':C.textMute,fontWeight:700,fontSize:14,cursor:sc?'pointer':'not-allowed'}}>次へ →</button>
       </div>}
       {step===1&&<div>
-        <div style={{fontSize:16,fontWeight:700,color:'#EEF4FC',marginBottom:4}}>今週の容疑者 8名</div>
-        <div style={{fontSize:11,color:'rgba(200,216,232,0.4)',marginBottom:12,fontFamily:'monospace'}}>各グループから2名ずつ自動選定しました</div>
+        <div style={{fontSize:16,fontWeight:800,color:C.textPri,marginBottom:4}}>今週の容疑者 8名</div>
+        <div style={{fontSize:11,color:C.textSec,marginBottom:12}}>各グループから2名ずつ自動選定しました</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:14}}>{week.map(s=><SuspectCard key={s.id} s={s} mini/>)}</div>
-        <button onClick={()=>{setWeek(pickWeek());setCulprit(null);}} style={{width:'100%',padding:'10px',borderRadius:8,border:'1px solid rgba(200,216,232,0.15)',background:'rgba(255,255,255,0.04)',color:'#C8D8E8',fontSize:12,cursor:'pointer',marginBottom:10}}>🔀 もう一度抽選する</button>
-        <button onClick={()=>setStep(2)} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:'#8AB0D8',color:'#0C1628',fontWeight:700,fontSize:14,cursor:'pointer'}}>次へ →</button>
+        <button onClick={()=>{setWeek(pickWeek());setCulprit(null);}} style={{width:'100%',padding:'10px',borderRadius:8,border:`1.5px solid ${C.border}`,background:C.cardBg,color:C.textSec,fontSize:12,cursor:'pointer',fontWeight:600,marginBottom:10}}>🔀 もう一度抽選する</button>
+        <button onClick={()=>setStep(2)} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:C.navy,color:'white',fontWeight:700,fontSize:14,cursor:'pointer'}}>次へ →</button>
       </div>}
       {step===2&&<div>
-        <div style={{fontSize:16,fontWeight:700,color:'#EEF4FC',marginBottom:4}}>犯人を選ぶ</div>
-        <div style={{fontSize:11,color:'rgba(200,216,232,0.4)',marginBottom:12,fontFamily:'monospace'}}>タップして今週の犯人を秘密裏に選定してください</div>
+        <div style={{fontSize:16,fontWeight:800,color:C.textPri,marginBottom:4}}>犯人を選ぶ</div>
+        <div style={{fontSize:11,color:C.textSec,marginBottom:12}}>タップして今週の犯人を秘密裏に選定してください</div>
         <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginBottom:14}}>
-          {week.map(s=>{const em=EMOJI[s.animal]||'🐾';return(
-            <div key={s.id} onClick={()=>setCulprit(s)} style={{background:culprit?.id===s.id?'rgba(216,90,48,0.12)':'rgba(255,255,255,0.03)',border:culprit?.id===s.id?'1px solid #D85A30':'1px solid rgba(200,216,232,0.08)',borderRadius:10,padding:'12px',cursor:'pointer',transition:'all 0.2s',textAlign:'center'}}>
-              <div style={{fontSize:28,marginBottom:6}}>{em}</div>
-              <div style={{fontSize:14,fontWeight:700,color:'#EEF4FC'}}>{s.name}</div>
-              <div style={{fontSize:9,color:GC[s.group].c,fontFamily:'monospace',marginTop:2}}>{s.animal}</div>
-              {culprit?.id===s.id&&<div style={{fontSize:10,color:'#D85A30',marginTop:6,fontFamily:'monospace'}}>◉ 選択済み</div>}
+          {week.map(s=>(
+            <div key={s.id} onClick={()=>setCulprit(s)} style={{background:culprit?.id===s.id?C.coralBg:C.cardBg,border:`2px solid ${culprit?.id===s.id?C.coral:C.border}`,borderRadius:10,padding:'14px',cursor:'pointer',transition:'all 0.2s',textAlign:'center'}}>
+              <div style={{fontSize:28,marginBottom:6}}>{EMOJI[s.animal]||'🐾'}</div>
+              <div style={{fontSize:14,fontWeight:800,color:C.textPri}}>{s.name}</div>
+              <div style={{fontSize:9,color:GC[s.group].c,fontWeight:700,marginTop:2}}>{s.animal}</div>
+              {culprit?.id===s.id&&<div style={{fontSize:10,color:C.coral,marginTop:6,fontWeight:800}}>◉ 選択済み</div>}
             </div>
-          );})}
+          ))}
         </div>
-        <button disabled={!culprit} onClick={()=>setStep(3)} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:culprit?'#D85A30':'rgba(255,255,255,0.1)',color:culprit?'white':'rgba(200,216,232,0.3)',fontWeight:700,fontSize:14,cursor:culprit?'pointer':'not-allowed'}}>封印する →</button>
+        <button disabled={!culprit} onClick={()=>setStep(3)} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:culprit?C.coral:'#E0E8F0',color:culprit?'white':C.textMute,fontWeight:700,fontSize:14,cursor:culprit?'pointer':'not-allowed'}}>封印する →</button>
       </div>}
       {step===3&&culprit&&gc&&sc&&<div>
-        <div style={{fontSize:16,fontWeight:700,color:'#EEF4FC',marginBottom:14}}>セットアップ確認</div>
-        <div style={{background:`linear-gradient(135deg,#0C1628,${gc.dim})`,borderRadius:12,padding:16,border:`1px solid ${gc.c}55`,marginBottom:12}}>
-          <div style={{fontSize:10,color:gc.c,fontFamily:'monospace',marginBottom:8}}>//犯人（秘密）</div>
-          <div style={{display:'flex',alignItems:'center',gap:12}}><span style={{fontSize:32}}>{EMOJI[culprit.animal]||'🐾'}</span><div><div style={{fontSize:20,fontWeight:800,color:'#EEF4FC'}}>{culprit.name}</div><div style={{fontSize:11,color:gc.c,fontFamily:'monospace',marginTop:2}}>{culprit.animal}·{gc.label}</div></div></div>
+        <div style={{fontSize:16,fontWeight:800,color:C.textPri,marginBottom:14}}>セットアップ確認</div>
+        <div style={{background:gc.bg,borderRadius:12,padding:16,border:`2px solid ${gc.c}55`,marginBottom:12}}>
+          <div style={{fontSize:10,color:gc.c,fontFamily:'monospace',marginBottom:8,fontWeight:700}}>// 犯人（秘密）</div>
+          <div style={{display:'flex',alignItems:'center',gap:12}}><span style={{fontSize:36}}>{EMOJI[culprit.animal]||'🐾'}</span><div><div style={{fontSize:22,fontWeight:800,color:C.textPri}}>{culprit.name}</div><div style={{fontSize:11,color:gc.c,fontWeight:700,marginTop:2}}>{culprit.animal}·{gc.label}</div></div></div>
         </div>
-        <div style={{background:'rgba(74,158,107,0.08)',borderRadius:10,padding:14,border:'1px solid rgba(74,158,107,0.25)',marginBottom:12}}>
-          <div style={{fontSize:10,color:'#4A9E6B',fontFamily:'monospace',marginBottom:8}}>//準備すること</div>
-          <div style={{display:'flex',flexDirection:'column',gap:8}}>
-            <div style={{display:'flex',gap:10,alignItems:'center'}}><span>🧊</span><div><div style={{fontSize:10,color:'rgba(200,216,232,0.5)'}}>製氷トレーに封入するトークン</div><div style={{fontSize:13,fontWeight:700,color:'#EEF4FC'}}>{gc.tok}</div></div></div>
-            <div style={{display:'flex',gap:10,alignItems:'center'}}><span>📝</span><div><div style={{fontSize:10,color:'rgba(200,216,232,0.5)'}}>DAY3で泡に書く属性</div><div style={{fontSize:13,fontWeight:700,color:'#EEF4FC'}}>{sc.attr}</div></div></div>
-          </div>
+        <div style={{background:C.greenBg,borderRadius:10,padding:14,border:`1.5px solid ${C.green}55`,marginBottom:12}}>
+          <div style={{fontSize:10,color:C.green,fontFamily:'monospace',marginBottom:8,fontWeight:700}}>//準備すること</div>
+          {[{icon:'🧊',label:'製氷トレーに封入',val:gc.tok},{icon:'📝',label:'DAY3で泡に書く属性',val:sc.attr}].map(item=>(
+            <div key={item.label} style={{display:'flex',gap:10,alignItems:'center',marginBottom:6}}><span>{item.icon}</span><div><div style={{fontSize:10,color:C.textSec}}>{item.label}</div><div style={{fontSize:13,fontWeight:800,color:C.textPri}}>{item.val}</div></div></div>
+          ))}
         </div>
-        <div style={{background:'rgba(255,255,255,0.04)',borderRadius:10,padding:14,border:'1px solid rgba(200,216,232,0.08)',marginBottom:16}}>
-          <div style={{fontSize:10,color:'rgba(200,216,232,0.5)',fontFamily:'monospace',marginBottom:8}}>//封筒PINを設定（4桁）</div>
-          <input value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,4))} type="number" placeholder="0000" style={{width:'100%',background:'rgba(255,255,255,0.08)',border:'1px solid rgba(200,216,232,0.2)',borderRadius:8,padding:'10px 12px',color:'#EEF4FC',fontSize:22,fontFamily:'monospace',letterSpacing:'8px',textAlign:'center',outline:'none',boxSizing:'border-box'}}/>
+        <div style={{background:C.sectionBg,borderRadius:10,padding:14,border:`1px solid ${C.border}`,marginBottom:16}}>
+          <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',marginBottom:8,fontWeight:600}}>封筒PINを設定（4桁）</div>
+          <input value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,'').slice(0,4))} type="number" placeholder="0000" style={{width:'100%',background:C.cardBg,border:`2px solid ${pin.length===4?C.green:C.border}`,borderRadius:8,padding:'10px 12px',color:C.textPri,fontSize:24,fontFamily:'monospace',letterSpacing:'10px',textAlign:'center',outline:'none',boxSizing:'border-box',transition:'border 0.2s'}}/>
         </div>
-        <button disabled={pin.length!==4} onClick={()=>onComplete({week,culprit,scenario:sc,pin,day:1})} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:pin.length===4?'#4A9E6B':'rgba(255,255,255,0.1)',color:pin.length===4?'white':'rgba(200,216,232,0.3)',fontWeight:700,fontSize:14,cursor:pin.length===4?'pointer':'not-allowed',letterSpacing:'1px'}}>セットアップ完了 ✓</button>
+        <button disabled={pin.length!==4} onClick={()=>onComplete({week,culprit,scenario:sc,pin,day:1})} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:pin.length===4?C.green:'#E0E8F0',color:pin.length===4?'white':C.textMute,fontWeight:700,fontSize:14,cursor:pin.length===4?'pointer':'not-allowed'}}>セットアップ完了 ✓</button>
       </div>}
     </Modal>
   );
@@ -313,16 +329,33 @@ function EnvelopeScreen({culprit,pin,scenario,onClose}){
   const gc=culprit?GC[culprit.group]:null;
   return(
     <Modal onClose={onClose} title="DAY7 — 最終指名">
-      {!opened?<div>
-        <div style={{textAlign:'center',padding:'24px 0 28px',borderBottom:'1px solid rgba(200,216,232,0.1)',marginBottom:22}}><div style={{fontSize:52,marginBottom:10}}>📁</div><div style={{fontSize:14,color:'#C8D8E8',marginBottom:4}}>FIB EYES ONLY</div><div style={{fontSize:11,color:'rgba(200,216,232,0.4)',fontFamily:'monospace'}}>シャワーを浴び終わったら開封せよ</div></div>
-        <div style={{background:'rgba(216,90,48,0.08)',borderRadius:10,padding:16,border:'1px solid rgba(216,90,48,0.2)',marginBottom:18}}><div style={{fontSize:11,color:'#D85A30',fontFamily:'monospace',marginBottom:8}}>//YUGEN BRIEFING</div><div style={{fontSize:13,color:'#D8E8F4',lineHeight:1.7,fontStyle:'italic'}}>「シャワーを浴びたか。よし。PINを入力して、封筒を開けたまえ。うちのかみさんがね、"答えはもうそこにある"と言うんですよ。」</div></div>
-        <div style={{marginBottom:16}}><div style={{fontSize:11,color:'rgba(200,216,232,0.5)',fontFamily:'monospace',marginBottom:10,textAlign:'center'}}>PINを入力</div><input value={input} onChange={e=>setInput(e.target.value.replace(/\D/g,'').slice(0,4))} type="number" placeholder="••••" style={{width:'100%',background:'rgba(255,255,255,0.08)',border:wrong?'1px solid #D85A30':'1px solid rgba(200,216,232,0.2)',borderRadius:10,padding:'16px',color:wrong?'#D85A30':'#EEF4FC',fontSize:28,fontFamily:'monospace',letterSpacing:'12px',textAlign:'center',outline:'none',boxSizing:'border-box',transition:'border 0.2s'}} onKeyDown={e=>e.key==='Enter'&&tryOpen()}/>{wrong&&<div style={{textAlign:'center',fontSize:11,color:'#D85A30',fontFamily:'monospace',marginTop:6}}>PINが違います</div>}</div>
-        <button disabled={input.length!==4} onClick={tryOpen} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:input.length===4?'#D85A30':'rgba(255,255,255,0.1)',color:input.length===4?'white':'rgba(200,216,232,0.3)',fontWeight:700,fontSize:14,cursor:input.length===4?'pointer':'not-allowed'}}>封筒を開ける</button>
-      </div>:<div>
-        <div style={{background:`linear-gradient(135deg,#0C1628,${gc?.dim})`,borderRadius:16,padding:28,border:`2px solid ${gc?.c}`,textAlign:'center',marginBottom:18}}><div style={{fontSize:56,marginBottom:10}}>{EMOJI[culprit.animal]||'🐾'}</div><div style={{fontSize:11,color:'rgba(200,216,232,0.5)',fontFamily:'monospace',letterSpacing:'2px',marginBottom:10}}>//真犯人</div><div style={{fontSize:32,fontWeight:800,color:'#EEF4FC',marginBottom:6}}>{culprit.name}</div><div style={{fontSize:14,color:gc?.c,fontFamily:'monospace',letterSpacing:'2px'}}>{culprit.animal.toUpperCase()}</div><div style={{marginTop:10,fontSize:11,color:'rgba(200,216,232,0.5)',fontFamily:'monospace'}}>{gc?.label}</div></div>
-        {scenario&&<div style={{background:'rgba(255,255,255,0.04)',borderRadius:10,padding:16,border:'1px solid rgba(200,216,232,0.08)',marginBottom:14}}><div style={{fontSize:11,color:'#8AB0D8',fontFamily:'monospace',marginBottom:8}}>//YUGEN</div><div style={{fontSize:13,color:'#D8E8F4',lineHeight:1.7,fontStyle:'italic'}}>{scenario.win}</div></div>}
-        <button onClick={onClose} style={{width:'100%',padding:'13px',borderRadius:10,border:'none',background:'#4A9E6B',color:'white',fontWeight:700,fontSize:14,cursor:'pointer'}}>捜査完了 ✓</button>
-      </div>}
+      {!opened?(
+        <div>
+          <div style={{textAlign:'center',padding:'28px 0 32px',borderBottom:`1px solid ${C.border}`,marginBottom:24}}><div style={{fontSize:56,marginBottom:12}}>📁</div><div style={{fontSize:15,color:C.textPri,fontWeight:700,marginBottom:4}}>FIB EYES ONLY</div><div style={{fontSize:11,color:C.textSec}}>シャワーを浴び終わったら開封せよ</div></div>
+          <div style={{background:C.coralBg,borderRadius:10,padding:16,border:`1.5px solid ${C.coral}55`,marginBottom:20}}>
+            <div style={{fontSize:10,color:C.coral,fontWeight:700,fontFamily:'monospace',marginBottom:8}}>// YUGEN BRIEFING</div>
+            <div style={{fontSize:13,color:C.textPri,lineHeight:1.8,fontStyle:'italic'}}>「シャワーを浴びたか。よし。PINを入力して、封筒を開けたまえ。うちのかみさんがね、"答えはもうそこにある"と言うんですよ。」</div>
+          </div>
+          <div style={{marginBottom:16}}>
+            <div style={{fontSize:11,color:C.textSec,fontWeight:600,marginBottom:10,textAlign:'center'}}>PINを入力</div>
+            <input value={input} onChange={e=>setInput(e.target.value.replace(/\D/g,'').slice(0,4))} type="number" placeholder="••••" style={{width:'100%',background:C.sectionBg,border:wrong?`2px solid ${C.coral}`:`2px solid ${C.border}`,borderRadius:10,padding:'16px',color:wrong?C.coral:C.textPri,fontSize:30,fontFamily:'monospace',letterSpacing:'14px',textAlign:'center',outline:'none',boxSizing:'border-box',transition:'border 0.2s'}} onKeyDown={e=>e.key==='Enter'&&tryOpen()}/>
+            {wrong&&<div style={{textAlign:'center',fontSize:12,color:C.coral,fontWeight:700,marginTop:6}}>PINが違います</div>}
+          </div>
+          <button disabled={input.length!==4} onClick={tryOpen} style={{width:'100%',padding:'15px',borderRadius:10,border:'none',background:input.length===4?C.coral:'#E0E8F0',color:input.length===4?'white':C.textMute,fontWeight:700,fontSize:15,cursor:input.length===4?'pointer':'not-allowed'}}>封筒を開ける</button>
+        </div>
+      ):(
+        <div>
+          <div style={{background:gc?.bg,borderRadius:16,padding:28,border:`2px solid ${gc?.c}`,textAlign:'center',marginBottom:20}}>
+            <div style={{fontSize:56,marginBottom:12}}>{EMOJI[culprit.animal]||'🐾'}</div>
+            <div style={{fontSize:12,color:gc?.c,fontFamily:'monospace',letterSpacing:'2px',marginBottom:10,fontWeight:700}}>// 真犯人</div>
+            <div style={{fontSize:32,fontWeight:800,color:C.textPri,marginBottom:6}}>{culprit.name}</div>
+            <div style={{fontSize:14,color:gc?.c,fontWeight:700,letterSpacing:'2px'}}>{culprit.animal.toUpperCase()}</div>
+            <div style={{marginTop:10,fontSize:11,color:C.textSec,fontWeight:600}}>{gc?.label}</div>
+          </div>
+          {scenario&&<div style={{background:C.cardBg,borderRadius:10,padding:16,border:`1px solid ${C.border}`,marginBottom:14}}><div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',marginBottom:8,fontWeight:700}}>//YUGEN</div><div style={{fontSize:13,color:C.textPri,lineHeight:1.8,fontStyle:'italic'}}>{scenario.win}</div></div>}
+          <button onClick={onClose} style={{width:'100%',padding:'14px',borderRadius:10,border:'none',background:C.green,color:'white',fontWeight:700,fontSize:14,cursor:'pointer'}}>捜査完了 ✓</button>
+        </div>
+      )}
     </Modal>
   );
 }
@@ -331,50 +364,71 @@ export default function App(){
   const [game,setGame]=useState(null);const [modal,setModal]=useState(null);const [showSetup,setShowSetup]=useState(false);
   function handleSetupComplete(data){setGame({...data,alibisOn:false});setShowSetup(false);}
   function advanceDay(){if(!game)return;const nd=Math.min(game.day+1,7);setGame(g=>({...g,day:nd,alibisOn:nd>=4?true:g.alibisOn}));}
-  const mission=game?MISSIONS[game.day-1]:null;const isF=mission?.mode==='現場';
+  const mission=game?MISSIONS[game.day-1]:null;const isF=mission?.mode==='現場';const ac=isF?C.coral:C.navyMid;const acBg=isF?C.coralBg:C.sectionBg;
   return(
-    <div style={{minHeight:'100vh',background:'#080E1C',color:'#C8D8E8',fontFamily:'"Noto Sans JP",sans-serif',maxWidth:480,margin:'0 auto',position:'relative'}}>
-      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&display=swap"/>
-      <div style={{background:'linear-gradient(180deg,#0C1628,rgba(12,22,40,0.98))',padding:'14px 16px 12px',borderBottom:'1px solid rgba(200,216,232,0.08)',position:'sticky',top:0,zIndex:10}}>
+    <div style={{minHeight:'100vh',background:C.appBg,color:C.textPri,fontFamily:'"Noto Sans JP",sans-serif',maxWidth:480,margin:'0 auto'}}>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;800&display=swap"/>
+      <div style={{background:C.navy,padding:'14px 16px 12px',position:'sticky',top:0,zIndex:10,boxShadow:'0 2px 8px rgba(26,42,74,0.3)'}}>
         <div style={{display:'flex',alignItems:'center',justifyContent:'space-between'}}>
-          <div><div style={{fontSize:10,color:'rgba(200,216,232,0.35)',fontFamily:'monospace',letterSpacing:'3px',marginBottom:2}}>〜〜〜 FIB</div><div style={{fontSize:18,fontWeight:800,color:'#E8F4FF',letterSpacing:'2px'}}>フロファイリング</div></div>
-          {game&&<div style={{background:isF?'rgba(216,90,48,0.2)':'rgba(26,58,90,0.6)',border:`1px solid ${isF?'rgba(216,90,48,0.5)':'rgba(138,176,216,0.3)'}`,borderRadius:8,padding:'4px 10px',textAlign:'center',cursor:'pointer'}} onClick={()=>setModal('mission')}>
-            <div style={{fontSize:9,color:isF?'#D85A30':'#8AB0D8',fontFamily:'monospace',lineHeight:1.3}}>DAY {game.day}</div>
-            <div style={{fontSize:10,fontWeight:700,color:isF?'#D85A30':'#8AB0D8'}}>{mission?.name}</div>
-          </div>}
+          <div>
+            <div style={{fontSize:10,color:C.headerFg,fontFamily:'monospace',letterSpacing:'3px',marginBottom:2,opacity:0.7}}>〜〜〜 FIB</div>
+            <div style={{fontSize:18,fontWeight:800,color:'white',letterSpacing:'2px'}}>フロファイリング</div>
+          </div>
+          {game&&(
+            <button onClick={()=>setModal('mission')} style={{background:isF?'rgba(216,90,48,0.25)':'rgba(200,216,232,0.15)',border:`1.5px solid ${isF?C.coral:C.headerFg}`,borderRadius:8,padding:'5px 12px',textAlign:'center',cursor:'pointer'}}>
+              <div style={{fontSize:9,color:isF?C.coral:C.headerFg,fontFamily:'monospace',lineHeight:1.3}}>DAY {game.day}</div>
+              <div style={{fontSize:11,fontWeight:800,color:isF?C.coral:'white'}}>{mission?.name}</div>
+            </button>
+          )}
         </div>
       </div>
       <div style={{padding:16}}>
         {!game?(
-          <div style={{paddingTop:40,textAlign:'center'}}>
-            <div style={{fontSize:11,color:'rgba(200,216,232,0.35)',fontFamily:'monospace',letterSpacing:'3px',marginBottom:14}}>FURO INVESTIGATION BUREAU</div>
-            <div style={{fontSize:40,fontWeight:800,color:'#E8F4FF',marginBottom:6}}>FIB</div>
-            <div style={{fontSize:26,fontWeight:300,color:'#8AB0D8',marginBottom:28}}>捜査開始</div>
-            <div style={{background:'rgba(255,255,255,0.04)',borderRadius:12,padding:20,border:'1px solid rgba(200,216,232,0.08)',marginBottom:24,textAlign:'left'}}>
-              <div style={{fontSize:10,color:'rgba(200,216,232,0.4)',fontFamily:'monospace',marginBottom:8}}>//YUGEN DIRECTOR</div>
-              <div style={{fontSize:13,color:'#D8E8F4',lineHeight:1.8,fontStyle:'italic'}}>「ああ、来てくれたね。ユゲーンだ。うちのかみさんがね、"ちゃんとお風呂に入りなさい"と言うんですよ。これが捜査の鉄則でして。頼んだよ、捜査官。」</div>
+          <div style={{paddingTop:32,textAlign:'center'}}>
+            <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',letterSpacing:'3px',marginBottom:14}}>FURO INVESTIGATION BUREAU</div>
+            <div style={{fontSize:42,fontWeight:800,color:C.navy,marginBottom:6}}>FIB</div>
+            <div style={{fontSize:24,fontWeight:300,color:C.textSec,marginBottom:24}}>捜査開始</div>
+            <div style={{background:C.cardBg,borderRadius:12,padding:20,border:`1.5px solid ${C.border}`,marginBottom:24,textAlign:'left',boxShadow:'0 1px 6px rgba(26,42,74,0.08)'}}>
+              <div style={{fontSize:10,color:C.textMute,fontFamily:'monospace',marginBottom:8,fontWeight:600}}>// YUGEN DIRECTOR</div>
+              <div style={{fontSize:13,color:C.textPri,lineHeight:1.8,fontStyle:'italic'}}>「ああ、来てくれたね。ユゲーンだ。うちのかみさんがね、"ちゃんとお風呂に入りなさい"と言うんですよ。これが捜査の鉄則でして。頼んだよ、捜査官。」</div>
             </div>
-            <button onClick={()=>setShowSetup(true)} style={{width:'100%',padding:'16px',borderRadius:12,border:'none',background:'linear-gradient(135deg,#1A3A5A,#2A4A6A)',color:'#E8F4FF',fontSize:15,fontWeight:700,cursor:'pointer',letterSpacing:'1px',boxShadow:'0 4px 24px rgba(26,42,74,0.6)'}}>今週のセットアップを開始する</button>
+            <button onClick={()=>setShowSetup(true)} style={{width:'100%',padding:'16px',borderRadius:12,border:'none',background:C.navy,color:'white',fontSize:15,fontWeight:700,cursor:'pointer',letterSpacing:'1px',boxShadow:'0 4px 16px rgba(26,42,74,0.3)'}}>今週のセットアップを開始する</button>
           </div>
         ):(
           <div>
-            {game.scenario&&<div style={{background:'rgba(216,90,48,0.07)',border:'1px solid rgba(216,90,48,0.2)',borderRadius:8,padding:'8px 12px',marginBottom:14,display:'flex',alignItems:'center',gap:8}}><div style={{fontSize:9,color:'#D85A30',fontFamily:'monospace',letterSpacing:'1px',flex:1}}>CASE FILE #{game.scenario.id.toString().padStart(2,'0')}　{game.scenario.name}</div><div style={{fontSize:9,color:'rgba(216,90,48,0.6)',fontFamily:'monospace',border:'1px solid rgba(216,90,48,0.3)',padding:'1px 5px',borderRadius:2}}>OPEN</div></div>}
+            {game.scenario&&(
+              <div style={{background:C.coralBg,border:`1.5px solid ${C.coral}55`,borderRadius:10,padding:'10px 14px',marginBottom:14,display:'flex',alignItems:'center',gap:8}}>
+                <div style={{flex:1}}>
+                  <div style={{fontSize:9,color:C.coral,fontFamily:'monospace',fontWeight:700,marginBottom:2}}>CASE FILE #{game.scenario.id.toString().padStart(2,'0')}</div>
+                  <div style={{fontSize:13,fontWeight:700,color:C.textPri}}>{game.scenario.name}</div>
+                </div>
+                <div style={{fontSize:9,color:C.coral,fontFamily:'monospace',border:`1.5px solid ${C.coral}`,padding:'2px 6px',borderRadius:3,fontWeight:700}}>OPEN</div>
+              </div>
+            )}
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:10}}>
-              <div style={{fontSize:11,color:'rgba(200,216,232,0.4)',fontFamily:'monospace',letterSpacing:'1px'}}>//今週の容疑者 ({game.week.length}名)</div>
-              {game.alibisOn&&<div style={{fontSize:9,color:'#4A9E6B',fontFamily:'monospace',background:'rgba(74,158,107,0.1)',border:'1px solid rgba(74,158,107,0.3)',padding:'2px 8px',borderRadius:4}}>🔓 アリバイ解放済</div>}
+              <div style={{fontSize:11,color:C.textSec,fontWeight:700}}>今週の容疑者　{game.week.length}名</div>
+              {game.alibisOn&&<div style={{fontSize:9,color:C.green,fontWeight:700,background:C.greenBg,border:`1px solid ${C.green}`,padding:'2px 8px',borderRadius:4}}>🔓 アリバイ解放済</div>}
             </div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:16}}>{game.week.map(s=><SuspectCard key={s.id} s={s} onClick={s=>setModal({type:'card',s})}/>)}</div>
-            <div style={{background:'rgba(255,255,255,0.03)',borderRadius:12,padding:14,border:'1px solid rgba(200,216,232,0.07)',marginBottom:12}}>
-              <div style={{fontSize:10,color:'rgba(200,216,232,0.35)',fontFamily:'monospace',letterSpacing:'1px',marginBottom:10}}>//捜査進捗</div>
-              <div style={{display:'flex',gap:4}}>{MISSIONS.map(m=><div key={m.day} onClick={()=>{if(m.day===game.day)setModal('mission');}} style={{flex:1,borderRadius:6,background:game.day>m.day?'rgba(74,158,107,0.6)':game.day===m.day?(m.mode==='現場'?'#D85A30':'#8AB0D8'):'rgba(255,255,255,0.06)',cursor:m.day===game.day?'pointer':'default',padding:'6px 2px',textAlign:'center',border:game.day===m.day?`1px solid ${m.mode==='現場'?'#D85A30':'#8AB0D8'}`:'none',transition:'all 0.2s'}}><div style={{fontSize:11,fontFamily:'monospace',color:game.day>=m.day?'white':'rgba(200,216,232,0.25)',fontWeight:game.day===m.day?700:400}}>{m.day}</div><div style={{fontSize:6,color:game.day>=m.day?'rgba(255,255,255,0.7)':'rgba(200,216,232,0.2)',fontFamily:'monospace',marginTop:2,lineHeight:1.1}}>{m.name.slice(0,3)}</div></div>)}</div>
+            <div style={{background:C.cardBg,borderRadius:12,padding:14,border:`1px solid ${C.border}`,marginBottom:12,boxShadow:'0 1px 6px rgba(26,42,74,0.06)'}}>
+              <div style={{fontSize:10,color:C.textMute,fontWeight:700,marginBottom:10}}>捜査進捗</div>
+              <div style={{display:'flex',gap:4}}>{MISSIONS.map(m=>(
+                <div key={m.day} onClick={()=>{if(m.day===game.day)setModal('mission');}} style={{flex:1,borderRadius:7,background:game.day>m.day?'rgba(74,158,107,0.12)':game.day===m.day?(m.mode==='現場'?C.coralBg:C.sectionBg):'transparent',cursor:m.day===game.day?'pointer':'default',padding:'6px 3px',textAlign:'center',border:`1.5px solid ${game.day>m.day?C.green:game.day===m.day?(m.mode==='現場'?C.coral:C.navy):C.border}`,transition:'all 0.2s'}}>
+                  <div style={{fontSize:12,fontFamily:'monospace',color:game.day>m.day?C.green:game.day===m.day?(m.mode==='現場'?C.coral:C.navy):C.textMute,fontWeight:game.day===m.day?800:400}}>{m.day}</div>
+                  <div style={{fontSize:6,color:game.day>m.day?C.green:game.day===m.day?(m.mode==='現場'?C.coral:C.navy):C.textMute,marginTop:1,lineHeight:1.1,fontWeight:600}}>{m.name.slice(0,3)}</div>
+                </div>
+              ))}</div>
             </div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10,marginBottom:10}}>
-              <button onClick={()=>setModal('mission')} style={{padding:'13px',borderRadius:10,border:`1px solid ${isF?'rgba(216,90,48,0.4)':'rgba(138,176,216,0.3)'}`,background:isF?'rgba(216,90,48,0.1)':'rgba(138,176,216,0.1)',color:isF?'#D85A30':'#8AB0D8',fontWeight:700,fontSize:13,cursor:'pointer'}}>📋 今日のミッション</button>
-              {game.day<7?<button onClick={advanceDay} style={{padding:'13px',borderRadius:10,border:'1px solid rgba(200,216,232,0.15)',background:'rgba(255,255,255,0.04)',color:'#C8D8E8',fontWeight:700,fontSize:13,cursor:'pointer'}}>DAY {game.day+1} へ →</button>:<button onClick={()=>setModal('envelope')} style={{padding:'13px',borderRadius:10,border:'1px solid rgba(216,90,48,0.4)',background:'rgba(216,90,48,0.15)',color:'#D85A30',fontWeight:700,fontSize:13,cursor:'pointer'}}>📁 封筒を開封</button>}
+              <button onClick={()=>setModal('mission')} style={{padding:'13px',borderRadius:10,border:`2px solid ${ac}`,background:acBg,color:ac,fontWeight:700,fontSize:13,cursor:'pointer'}}>📋 今日のミッション</button>
+              {game.day<7
+                ?<button onClick={advanceDay} style={{padding:'13px',borderRadius:10,border:`1.5px solid ${C.border}`,background:C.cardBg,color:C.textPri,fontWeight:700,fontSize:13,cursor:'pointer',boxShadow:'0 1px 4px rgba(26,42,74,0.08)'}}>DAY {game.day+1} へ →</button>
+                :<button onClick={()=>setModal('envelope')} style={{padding:'13px',borderRadius:10,border:`2px solid ${C.coral}`,background:C.coralBg,color:C.coral,fontWeight:700,fontSize:13,cursor:'pointer'}}>📁 封筒を開封</button>
+              }
             </div>
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:10}}>
-              <button onClick={()=>setModal('confirm')} style={{padding:'10px',borderRadius:8,border:'1px solid rgba(74,158,107,0.3)',background:'rgba(74,158,107,0.07)',color:'#4A9E6B',fontSize:11,cursor:'pointer',fontFamily:'monospace'}}>📋 セットアップ確認</button>
-              <button onClick={()=>setShowSetup(true)} style={{padding:'10px',borderRadius:8,border:'1px solid rgba(200,216,232,0.1)',background:'rgba(255,255,255,0.03)',color:'rgba(200,216,232,0.4)',fontSize:11,cursor:'pointer',fontFamily:'monospace'}}>⚙ 再セットアップ</button>
+              <button onClick={()=>setModal('confirm')} style={{padding:'10px',borderRadius:8,border:`1.5px solid ${C.green}`,background:C.greenBg,color:C.green,fontSize:11,cursor:'pointer',fontWeight:700}}>📋 セットアップ確認</button>
+              <button onClick={()=>setShowSetup(true)} style={{padding:'10px',borderRadius:8,border:`1px solid ${C.border}`,background:C.cardBg,color:C.textSec,fontSize:11,cursor:'pointer',fontWeight:600}}>⚙ 再セットアップ</button>
             </div>
           </div>
         )}
